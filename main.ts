@@ -8,11 +8,15 @@
 // Local test:
 //   mkdir -p out && MAKEFUN_OUTPUT_DIR=out node main.ts
 
-import { copyFileSync, mkdirSync, statSync } from 'node:fs';
+import { copyFileSync, existsSync, mkdirSync, statSync } from 'node:fs';
 import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
 const src = fileURLToPath(new URL('./entry.png', import.meta.url));
+if (!existsSync(src) || statSync(src).size === 0) {
+  console.error('main.ts: entry.png is missing or empty, refusing to copy');
+  process.exit(1);
+}
 const outDir = process.env.MAKEFUN_OUTPUT_DIR ?? '/output';
 mkdirSync(outDir, { recursive: true });
 copyFileSync(src, join(outDir, 'entry.png'));
